@@ -30,8 +30,8 @@ Webcam Feed
           │
           ▼
 ┌────────────────────┐
-│ CNN Classifier     │  ← MobileNetV2 / custom CNN
-│ (7 gesture classes)│
+│ CNN Classifier     │  ← ResNet50 (transfer learning)
+│ (7 phrase classes) │
 └─────────┬──────────┘
           │
           ▼
@@ -45,11 +45,28 @@ Webcam Feed
 ### Key Components
 
 - CNN-based image classification
-- MobileNetV2 architecture (efficiency for real-time use)
+- ResNet50 pretrained on ImageNet, fine-tuned with transfer learning (TensorFlow/Keras)
 - MediaPipe hand tracking
 - Real-time webcam pipeline (OpenCV)
 - Speech synthesis (gTTS)
-- 7 gesture classes
+- 7 everyday phrase classes, trained on a custom 3,500-image dataset
+
+---
+
+### Model
+
+| Item | Detail |
+|---|---|
+| Backbone | ResNet50 (ImageNet weights), used as a feature extractor |
+| Input | 224 × 224 RGB images |
+| Head | GlobalAveragePooling2D → Dropout(0.5) → Dense(256, ReLU) → Dropout(0.3) → Dense(7, softmax) |
+| Training | Adam optimizer, sparse categorical cross-entropy, accuracy metric; best checkpoint saved |
+| Framework | TensorFlow / Keras |
+
+### Dataset
+
+A custom dataset of **3,500 images: 500 per class** across 7 everyday phrases:
+*Good morning, How are you, I'm sorry, Take care, Thank you, What's up, You're welcome.*
 
 ---
 
@@ -57,7 +74,7 @@ Webcam Feed
 
 | Area              | Technologies                          |
 |-------------------|---------------------------------------|
-| Deep Learning     | PyTorch / TensorFlow, CNNs, MobileNetV2 |
+| Deep Learning     | TensorFlow / Keras, CNNs, ResNet50 (transfer learning) |
 | Computer Vision   | OpenCV, MediaPipe                     |
 | Output            | gTTS                                  |
 | Math Foundation   | Applied mathematics coursework        |
@@ -78,8 +95,8 @@ This repository serves as the academic project record and entry point.
 ### Evaluation & Design Notes
 
 - Focus on real-time feasibility rather than large-scale open-vocabulary recognition.
-- MobileNetV2 chosen for speed/accuracy trade-off on modest hardware.
-- Limited to 7 gesture classes for controlled evaluation.
+- ResNet50 transfer learning chosen to get strong features from a small dataset; dropout in the head limits overfitting.
+- Limited to 7 phrase classes for controlled evaluation.
 - Human-in-the-loop and confidence-aware extensions are natural next steps (see also Dokusure’s confidence pattern).
 
 ---
@@ -87,7 +104,7 @@ This repository serves as the academic project record and entry point.
 ### Limitations & Future Work
 
 - Small number of classes (7)
-- Limited public dataset size and diversity
+- Custom dataset of 3,500 images, limited in signer and background diversity
 - No production API or deployment packaging in this repo
 - Quantitative metrics (accuracy, latency, confusion matrix) should be documented more formally
 
